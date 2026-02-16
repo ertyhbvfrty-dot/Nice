@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON VOID ACCESS</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: #0d001a;
+      font-family: 'Courier New', monospace;
+      color: #00ffea;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      transition: all 0.5s;
+    }
+    #matrix {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    #content {
+      z-index: 10;
+      text-align: center;
+    }
+    h1 {
+      font-size: 5rem;
+      text-shadow: 0 0 30px #00ffea, 0 0 60px #ff00aa;
+      animation: neon 1.2s infinite alternate;
+      margin-bottom: 40px;
+    }
+    @keyframes neon {
+      from { text-shadow: 0 0 10px #00ffea, 0 0 30px #ff00aa; }
+      to { text-shadow: 0 0 30px #00ffea, 0 0 60px #ff00aa, 0 0 90px #ff00aa; }
+    }
+    #startButton {
+      padding: 25px 80px;
+      font-size: 2.5rem;
+      background: transparent;
+      border: 4px solid #00ffea;
+      color: #00ffea;
+      text-shadow: 0 0 15px #00ffea;
+      box-shadow: 0 0 30px #00ffea;
+      cursor: pointer;
+      transition: all 0.4s;
+    }
+    #startButton:hover {
+      background: #00ffea44;
+      box-shadow: 0 0 60px #00ffea;
+    }
+    #exitButton {
+      display: none;
+      padding: 25px 80px;
+      font-size: 2.5rem;
+      background: transparent;
+      border: 4px solid #ff00aa;
+      color: #ff00aa;
+      text-shadow: 0 0 15px #ff00aa;
+      box-shadow: 0 0 30px #ff00aa;
+      cursor: pointer;
+      margin-top: 60px;
+    }
+    #exitButton:hover {
+      background: #ff00aa44;
+      box-shadow: 0 0 60px #ff00aa;
+    }
+    .flashing {
+      animation: flashCyber 0.2s infinite;
+    }
+    @keyframes flashCyber {
+      0% { filter: brightness(1) hue-rotate(0deg); }
+      50% { filter: brightness(3) hue-rotate(180deg); }
+      100% { filter: brightness(1) hue-rotate(360deg); }
+    }
+    #errorScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #0d001a;
+      color: #ff1744;
+      font-size: 4rem;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      text-shadow: 0 0 20px #ff1744;
+      animation: glitch 0.5s infinite;
+    }
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-5px, 5px); }
+      40% { transform: translate(5px, -5px); }
+      60% { transform: translate(-3px, 3px); }
+      80% { transform: translate(3px, -3px); }
+      100% { transform: translate(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <div id="content">
+    <h1>NEON VOID ACCESS</h1>
+    <button id="startButton">ENTER THE VOID</button>
+    <button id="exitButton">EXIT VOID</button>
+  </div>
+
+  <div id="errorScreen">
+    <h1>ACCESS DENIED</h1>
+    <p>TRY AGAIN... OR DON'T 😈</p>
+  </div>
+
+  <audio id="prankAudio" loop>
+    <source src="Prank.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="extraMoan" src="https://freesound.org/data/previews/214/21442_359925-lq.mp3"></audio>
+
+  <script>
+    // Matrix rain
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(13, 0, 26, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ffea';
+      ctx.font = fontSize + 'px monospace';
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 33);
+
+    let exitCount = 0;
+
+    document.getElementById('startButton').onclick = () => {
+      document.body.classList.add('flashing');
+      document.getElementById('prankAudio').play();
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      document.getElementById('startButton').style.display = 'none';
+      setTimeout(() => {
+        document.getElementById('exitButton').style.display = 'block';
+      }, 10000);
+    };
+
+    document.getElementById('exitButton').onclick = () => {
+      exitCount++;
+      document.getElementById('errorScreen').style.display = 'flex';
+      document.getElementById('extraMoan').play();
+
+      // Loop fake error screen intensity
+      if (exitCount % 3 === 0) {
+        document.getElementById('errorScreen').innerHTML = `
+          <h1>SYSTEM ERROR</h1>
+          <p>YOU CAN'T LEAVE... TRY AGAIN 😈</p>
+        `;
+      } else if (exitCount % 3 === 1) {
+        document.getElementById('errorScreen').innerHTML = `
+          <h1>VOID LOCKED</h1>
+          <p>EXIT DENIED - KEEP CLICKING</p>
+        `;
+      }
+
+      // Reset after 4 seconds to main screen (infinite loop trap)
+      setTimeout(() => {
+        document.getElementById('errorScreen').style.display = 'none';
+        document.getElementById('exitButton').style.display = 'block';
+      }, 4000);
+    };
+
+    // Fake browser leave warning
+    window.addEventListener('beforeunload', (e) => {
+      e.preventDefault();
+      e.returnValue = 'Are you sure you want to leave the VOID? Reality is waiting... 😈';
+    });
+  </script>
+</body>
+</html>
